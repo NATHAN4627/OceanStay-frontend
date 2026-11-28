@@ -1,0 +1,48 @@
+export const roomTypes = {
+  ONE_DOUBLE: '1 double bed',
+  TWO_DOUBLE: '2 double beds',
+  FOUR_DOUBLE: '4 double beds',
+} as const;
+
+export type RoomType = keyof typeof roomTypes;
+export type RoomStatus = 'AVAILABLE' | 'SOLD';
+export type MemberStatus = 'ACTIVE' | 'BLOCK' | 'DELETE';
+
+export interface Room {
+  _id: string;
+  roomNumber: string;
+  roomName: string;
+  roomDesc: string;
+  roomType: RoomType;
+  roomMaxGuests: number;
+  roomPrice: number;
+  roomStatus: RoomStatus;
+  roomImages: string[];
+  createdAt: string;
+}
+
+export interface StayDates {
+  checkInDate: string;
+  checkOutDate: string;
+}
+
+export interface Member {
+  _id: string;
+  memberNick: string;
+  memberPhone: string;
+  memberAddress: string;
+  memberImage: string;
+  memberStatus: MemberStatus;
+  memberType: 'USER' | 'ADMIN';
+}
+
+export interface Order {
+  _id: string;
+  memberId: string;
+  roomId: string;
+  amount: number;
+  orderRoomInfo: Pick<Room, 'roomName' | 'roomNumber' | 'roomType'>;
+  checkInDate?: string;
+  checkOutDate?: string;
+  createdAt: string;
+}
