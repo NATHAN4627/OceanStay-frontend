@@ -1,24 +1,38 @@
 # OceanStay Frontend
 
-OceanStay uchun React, TypeScript va MUI asosidagi birinchi UI. Loyiha `burak-react` kabi `react-scripts` bilan ishga tushadi. Sahifalar `src/app/screens`da, umumiy komponentlar `src/app/components`da, demo ma’lumotlari va turlari `src/lib`da.
+OceanStay frontend’i React, TypeScript, Material UI, React Router 5 va Redux Toolkit asosida ishlaydi. `react-scripts` loyihani ishga tushiradi va build qiladi.
 
-## Ishga tushirish
+## Lokal ishga tushirish
 
-Node.js 20 yoki undan yangi versiyasida quyidagi buyruqlarni ishlating.
+Agar backend va frontend papkalari yonma-yon joylashgan bo‘lsa, frontend papkasida `npm run dev` yoki `yarn dev` ishlating. Buyruq kerak bo‘lsa backendni ishga tushiradi va API tayyor bo‘lgach frontendni ochadi. Birinchi ishga tushirishdan oldin ikkala papkada `npm ci` ishlating.
 
-```sh
-npm ci
-npm start
-npm run build
-```
+Servislarni alohida terminallarda ham ishga tushirish mumkin.
 
-`npm start` dasturni lokal serverda ochadi. `npm run build` production fayllarini `build/` papkasiga yozadi.
+1. `OceanStay-backend` papkasida MongoDB sozlamalarini tayyorlang va `npm run start:dev` bilan backendni ishga tushiring. Default port `3333`.
+2. Backend terminalida `Server runnig on port: 3333` ko‘ringach, `OceanStay-frontend` papkasida `npm start` yoki `yarn start` ishlating. Sayt odatda `http://localhost:3000` da ochiladi.
+3. Brauzerda telefon va parol bilan kiring yoki yangi akkaunt oching. Admin paneli bazadagi `ADMIN` roliga ega akkauntdan ochiladi.
 
-## Demo oqimlari
+Lokal rejimda CRA proxy API so‘rovlarini `http://localhost:3333`ga uzatadi. Backend boshqa manzilda bo‘lsa, frontendning `.env.local` fayliga `REACT_APP_API_URL=http://localhost:3333` kabi manzil yozib, frontendni qayta ishga tushiring. Alohida origin ishlatilganda backenddagi `FRONTEND_URL` brauzer ochgan frontend originiga aniq mos bo‘lsin va CORS cookie jo‘natishga ruxsat bersin. Production’da frontend va API’ni bir origin orqali berish yoki `REACT_APP_API_URL`ni build qilishdan oldin belgilash mumkin.
 
-- Bosh sahifada kelish va chiqish sanalarini tanlang. Katalogda mehmonlar soni, xona turi va saralashni o‘zgartiring.
-- Xona kartasidagi yurakcha uni **Saved rooms** ro‘yxatiga qo‘shadi. Tanlovlar demo akkaunt identifikatori bo‘yicha brauzerda saqlanadi.
-- **Sign in → Use demo account** orqali profilni va **My stays** sahifasini oching. Xona tafsilotlaridan demo xarid tasdiqlangach, xona **Sold** bo‘ladi va xarid tarixda xona nomi, narxi hamda sanalari bilan ko‘rinadi.
-- **Admin preview → Open admin demo** bo‘limida xona yaratish, tahrirlash, o‘chirish va foydalanuvchi holatini o‘zgartirish ekranlari bor.
+## Papkalar va ma’lumot oqimi
 
-Interfeys ingliz tilida va demo narxlari KRWda. Profil, sessiya, katalog o‘zgarishlari va xaridlar joriy tashrif davomida React xotirasida turadi. Qayta yuklash ushbu demo holatlarini boshlang‘ich qiymatga qaytaradi. Redux, maxsus Context Provider, custom hooklar va backend ulanishi keyingi bosqichga qoldirilgan.
+- `src/app/App.tsx` sahifalarni `Switch` orqali ochadi. `screens/roomsPage/index.tsx` katalog va xona tafsilotlari yo‘llarini tanlaydi.
+- `src/app/components` ichida umumiy `Navbar`, account menyusi, auth modali, xona kartalari va footer bor. CSS fayllari `src/app/css`da.
+- `src/app/screens` ichida bosh sahifa, katalog, favorites, xarid tarixi, profil, admin va Help bor. Help sahifasi `AboutSection`, `FaqSection` va `StayGuide` qismlariga bo‘lingan.
+- `src/app/services` ichidagi `RoomService`, `MemberService`, `OrderService` va `AdminService` class’lari API manzilini `constructor` orqali oladi.
+- `src/app/store.ts` Redux store’ni yaratadi. Sahifa API’ni service orqali chaqiradi va natijani `slice.ts` dagi `set...` action bilan saqlaydi. Masalan, `RoomsList → roomService.getCatalog → setCatalog`. Komponent saqlangan holatni `selector.ts` orqali o‘qiydi.
+- `src/app/context/ContextProvider.tsx` `GET /member/info` bilan sessiyani tiklaydi. `useGlobals` sessiya va profil amallarini beradi, `useFavorites` shortlistni brauzerda saqlaydi, `usePurchase` xaridni yuboradi.
+- `src/lib` ichida API tiplari, sana va rasm yordamchilari, FAQ hamda namuna ma’lumotlar mavjud. Ekranlar katalog va xarid tarixini API’dan oladi.
+
+## API oqimlari
+
+| Bo‘lim | OceanStay endpointlari |
+| --- | --- |
+| Sessiya va profil | `POST /signup`, `POST /login`, `POST /logout`, `GET /member/info`, `POST /member/update` |
+| Katalog va favorites | `GET /room/all`, `GET /room/:id` |
+| Xarid va tarix | `POST /order/room/:id`, `GET /orders` |
+| Admin | `GET /admin/members`, `POST /admin/members/status/:memberId`, `POST /admin/room/create`, `POST /admin/room/update/:id`, `POST /admin/room/delete/:id` |
+
+Xarid tasdiqlanganda backend xonani `SOLD` holatiga o‘tkazadi. **My stays** backend qaytargan xona ma’lumoti, sanalar va summani ko‘rsatadi. Bu demo xarid oqimi va to‘lov olinmaydi. Favorites xona ID’larini brauzerda saqlaydi va xona tafsilotlarini API’dan oladi.
+
+`npm run typecheck` TypeScript’ni tekshiradi. `npm run build` production fayllarini `build/` papkasiga yig‘adi.
