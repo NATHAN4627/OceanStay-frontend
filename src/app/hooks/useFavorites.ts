@@ -10,19 +10,27 @@ import { useGlobals } from "./useGlobals";
 const emptyFavorites: string[] = [];
 
 export function useFavorites() {
-  const { authMember, checkingSession } = useGlobals();
-  const memberId = authMember?._id ?? "guest";
+  const { authMember, checkingSession, openAuth } = useGlobals();
+  const memberId = authMember?._id;
   const store = useStore<RootState>();
   const dispatch = useAppDispatch();
-  const saved = useAppSelector((state) => selectFavoriteIds(state, memberId));
+  const saved = useAppSelector((state) =>
+    memberId ? selectFavoriteIds(state, memberId) : undefined,
+  );
 
   useEffect(() => {
-    if (saved === undefined && !checkingSession) {
+    if (memberId && saved === undefined && !checkingSession) {
       dispatch(setFavoriteIds({ memberId, ids: getFavorites(memberId) }));
     }
   }, [checkingSession, dispatch, memberId, saved]);
 
   function onFavorite(id: string) {
+    if (checkingSession) return;
+    if (!memberId) {
+      openAuth();
+      return;
+    }
+
     const current =
       selectFavoriteIds(store.getState(), memberId) ?? getFavorites(memberId);
     const ids = current.includes(id)
@@ -35,7 +43,6 @@ export function useFavorites() {
   return {
     favorites: saved ?? emptyFavorites,
     onFavorite,
-    memberId,
     ready: !checkingSession && saved !== undefined,
   };
 }

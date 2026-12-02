@@ -10,26 +10,23 @@ import {
 import { useHistory, useLocation } from "react-router-dom";
 import { displayDate } from "../../../lib/booking";
 import {
-  failedRequest,
-  loadingRequest,
-  readyRequest,
-} from "../../../lib/requestState";
-import {
   roomTypes,
+  type Room,
   type RoomCatalog,
   type RoomOrder,
+  type RoomQuery,
   type RoomType,
 } from "../../../lib/types";
 import { EmptyState } from "../../components/common/EmptyState";
 import { Pager } from "../../components/common/Pager";
 import { RequestMessage } from "../../components/common/RequestMessage";
-import { RoomGrid } from "../../components/rooms";
+import { Rooms } from "../../components/rooms";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import { useFavorites } from "../../hooks/useFavorites";
 import { errorMessage } from "../../services/api";
 import RoomService from "../../services/RoomService";
 import { selectCatalog, selectRoomsRevision } from "./selector";
-import { setCatalog } from "./slice";
+import { invalidateRooms, setCatalog } from "./slice";
 
 const roomService = new RoomService();
 
@@ -38,61 +35,43 @@ const sortOptions = {
   roomPrice: "Price: low to high",
   roomNumber: "Room number",
 };
+const guestOptions = Array.from({ length: 8 }, (_, index) => index + 1);
 const pageSize = 9;
-const emptyCatalog: RoomCatalog = { rooms: [], hasNext: false };
 
 export function RoomsList() {
   const history = useHistory();
   const { pathname, search } = useLocation();
   const query = new URLSearchParams(search);
-  const requestedType = query.get("roomType") ?? "";
-  const roomType = Object.hasOwn(roomTypes, requestedType)
-    ? (requestedType as RoomType)
-    : undefined;
-  const requestedSort = query.get("order") ?? "createdAt";
-  const order = Object.hasOwn(sortOptions, requestedSort)
-    ? (requestedSort as RoomOrder)
-    : "createdAt";
-  const requestedGuests = Number(query.get("guests"));
-  const guests =
-    Number.isInteger(requestedGuests) &&
-    requestedGuests >= 1 &&
-    requestedGuests <= 8
-      ? requestedGuests
-      : 0;
-  const requestedPage = Number(query.get("page"));
-  const page =
-    Number.isSafeInteger(requestedPage) && requestedPage > 0
-      ? requestedPage
-      : 1;
-  const checkIn = query.get("checkInDate");
-  const checkOut = query.get("checkOutDate");
+  const { roomType, order, guests, page, checkIn, checkOut } =
+    readRoomSearch(query);
+
   const catalog = useAppSelector(selectCatalog);
   const revision = useAppSelector(selectRoomsRevision);
   const dispatch = useAppDispatch();
   const { favorites, onFavorite } = useFavorites();
-  const [attempt, setAttempt] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
+    let active = true;
+    setLoading(true);
+    setError("");
 
-    dispatch(setCatalog(loadingRequest(emptyCatalog)));
-    roomService
-      .getCatalog({ order, roomType, page, limit: pageSize }, guests)
+    loadRoomCatalog({ order, roomType, page, limit: pageSize }, guests)
       .then((catalog) => {
-        if (!signal.aborted) dispatch(setCatalog(readyRequest(catalog)));
+        if (active) dispatch(setCatalog(catalog));
       })
       .catch((error) => {
-        if (!signal.aborted) {
-          dispatch(
-            setCatalog(failedRequest(emptyCatalog, errorMessage(error))),
-          );
-        }
+        if (active) setError(errorMessage(error));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
 
-    return () => controller.abort();
-  }, [attempt, dispatch, guests, order, page, revision, roomType]);
+    return () => {
+      active = false;
+    };
+  }, [dispatch, guests, order, page, revision, roomType]);
 
   function updateFilter(key: string, value: string) {
     if (value) query.set(key, value);
@@ -140,7 +119,7 @@ export function RoomsList() {
           }}
         >
           <MenuItem value="">Any group size</MenuItem>
-          {Array.from({ length: 8 }, (_, index) => index + 1).map((amount) => (
+          {guestOptions.map((amount) => (
             <MenuItem value={String(amount)} key={amount}>
               {amount}
             </MenuItem>
@@ -160,10 +139,10 @@ export function RoomsList() {
         </TextField>
       </div>
       <div className="catalog-summary">
-        {catalog.status === "ready" && (
+        {!loading && !error && (
           <span aria-live="polite">
-            {catalog.data.rooms.length}{" "}
-            {catalog.data.rooms.length === 1 ? "room" : "rooms"}
+            {catalog.rooms.length}{" "}
+            {catalog.rooms.length === 1 ? "room" : "rooms"}
           </span>
         )}
         {checkIn && checkOut && (
@@ -173,16 +152,16 @@ export function RoomsList() {
           </span>
         )}
       </div>
-      {catalog.status !== "ready" ? (
+      {loading || error ? (
         <RequestMessage
-          error={catalog.error}
-          onRetry={() => setAttempt((current) => current + 1)}
+          error={error}
+          onRetry={() => dispatch(invalidateRooms())}
         />
       ) : (
         <>
-          {catalog.data.rooms.length ? (
-            <RoomGrid
-              rooms={catalog.data.rooms}
+          {catalog.rooms.length ? (
+            <Rooms
+              rooms={catalog.rooms}
               favorites={favorites}
               onFavorite={onFavorite}
               search={search.slice(1)}
@@ -204,7 +183,7 @@ export function RoomsList() {
           )}
           <Pager
             page={page}
-            hasNext={catalog.data.hasNext}
+            hasNext={catalog.hasNext}
             onChange={(next) =>
               updateFilter("page", next === 1 ? "" : String(next))
             }
@@ -213,4 +192,48 @@ export function RoomsList() {
       )}
     </div>
   );
+}
+
+function readRoomSearch(query: URLSearchParams) {
+  const type = query.get("roomType") ?? "";
+  const order = query.get("order") ?? "";
+  const guests = Number(query.get("guests"));
+  const page = Number(query.get("page"));
+
+  return {
+    roomType: Object.hasOwn(roomTypes, type) ? (type as RoomType) : undefined,
+    order: Object.hasOwn(sortOptions, order) ? (order as RoomOrder) : "createdAt",
+    guests: guestOptions.includes(guests) ? guests : 0,
+    page: Number.isSafeInteger(page) && page > 0 ? page : 1,
+    checkIn: query.get("checkInDate"),
+    checkOut: query.get("checkOutDate"),
+  };
+}
+
+async function loadRoomCatalog(
+  query: RoomQuery,
+  guests: number,
+): Promise<RoomCatalog> {
+  if (!guests) {
+    const rooms = await roomService.getRooms(query);
+    return { rooms, hasNext: rooms.length === query.limit };
+  }
+
+  // Apply guest capacity before paginating the matching rooms.
+  const start = (query.page - 1) * query.limit;
+  const end = start + query.limit;
+  const matches: Room[] = [];
+  const batchSize = 30;
+
+  for (let page = 1; matches.length <= end; page++) {
+    const rooms = await roomService.getRooms({
+      ...query,
+      page,
+      limit: batchSize,
+    });
+    matches.push(...rooms.filter((room) => room.roomMaxGuests >= guests));
+    if (rooms.length < batchSize) break;
+  }
+
+  return { rooms: matches.slice(start, end), hasNext: matches.length > end };
 }

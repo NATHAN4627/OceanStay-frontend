@@ -1,25 +1,24 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import { initialRequest, type RequestState } from "../../../lib/requestState";
 import type { Member, Room } from "../../../lib/types";
 
 interface AdminPageState {
-  rooms: RequestState<Room[]>;
-  members: RequestState<Member[]>;
+  rooms: Room[];
+  members: Member[];
 }
 
 const initialState: AdminPageState = {
-  rooms: initialRequest([]),
-  members: initialRequest([]),
+  rooms: [],
+  members: [],
 };
 
 const adminPageSlice = createSlice({
   name: "adminPage",
   initialState,
   reducers: {
-    setAdminRooms: (state, action: PayloadAction<RequestState<Room[]>>) => {
+    setAdminRooms: (state, action: PayloadAction<Room[]>) => {
       state.rooms = action.payload;
     },
-    setAdminMembers: (state, action: PayloadAction<RequestState<Member[]>>) => {
+    setAdminMembers: (state, action: PayloadAction<Member[]>) => {
       state.members = action.payload;
     },
     clearAdmin: () => initialState,

@@ -1,5 +1,10 @@
 import { apiBase } from "../../lib/config";
-import type { Room, RoomCatalog, RoomFields, RoomQuery } from "../../lib/types";
+import type {
+  Room,
+  RoomFields,
+  RoomQuery,
+  RoomUpdateFields,
+} from "../../lib/types";
 import axios, { ApiError, normalizeApiError } from "./api";
 
 class RoomService {
@@ -28,37 +33,6 @@ class RoomService {
     }
   }
 
-  public async getCatalog(
-    query: RoomQuery,
-    guests: number,
-  ): Promise<RoomCatalog> {
-    try {
-      if (!guests) {
-        const rooms = await this.getRooms(query);
-        return { rooms, hasNext: rooms.length === query.limit };
-      }
-
-      // Capacity is filtered before paginating because the API only filters by room type.
-      const start = (query.page - 1) * query.limit;
-      const stop = start + query.limit;
-      const matches: Room[] = [];
-      const batchSize = 30;
-
-      for (let page = 1; matches.length <= stop; page++) {
-        const rooms = await this.getRooms({ ...query, page, limit: batchSize });
-        matches.push(...rooms.filter((room) => room.roomMaxGuests >= guests));
-        if (rooms.length < batchSize) break;
-      }
-
-      return {
-        rooms: matches.slice(start, stop),
-        hasNext: matches.length > stop,
-      };
-    } catch (error) {
-      throw normalizeApiError(error);
-    }
-  }
-
   public async getRoom(id: string, signal?: AbortSignal): Promise<Room | null> {
     try {
       const url = `${this.path}/room/${encodeURIComponent(id)}`;
@@ -68,20 +42,6 @@ class RoomService {
       const apiError = normalizeApiError(error);
       if (apiError instanceof ApiError && apiError.status === 404) return null;
       throw apiError;
-    }
-  }
-
-  public async getFavoriteRooms(
-    ids: string[],
-    signal: AbortSignal,
-  ): Promise<Room[]> {
-    try {
-      const rooms = await Promise.all(
-        ids.map((id) => this.getRoom(id, signal)),
-      );
-      return rooms.filter((room): room is Room => room !== null);
-    } catch (error) {
-      throw normalizeApiError(error);
     }
   }
 
@@ -102,7 +62,7 @@ class RoomService {
     }
   }
 
-  public async updateRoom(id: string, fields: RoomFields): Promise<Room> {
+  public async updateRoom(id: string, fields: RoomUpdateFields): Promise<Room> {
     try {
       const url = `${this.path}/admin/room/update/${encodeURIComponent(id)}`;
       const result = await axios.post<Room>(url, fields);

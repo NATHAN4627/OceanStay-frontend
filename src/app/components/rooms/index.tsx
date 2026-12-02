@@ -12,7 +12,7 @@ import { won } from "../../../lib/booking";
 import { assetUrl, roomPlaceholder } from "../../../lib/images";
 import { roomTypes, type Room } from "../../../lib/types";
 
-interface RoomGridProps {
+interface RoomsProps {
   rooms: Room[];
   favorites: string[];
   onFavorite: (id: string) => void;
@@ -56,12 +56,12 @@ export function RoomFeatures({ room }: { room: Room }) {
   );
 }
 
-export function RoomGrid({
+export function Rooms({
   rooms,
   favorites,
   onFavorite,
   search,
-}: RoomGridProps) {
+}: RoomsProps) {
   return (
     <div className="room-grid">
       {rooms.map((room) => {

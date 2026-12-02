@@ -1,14 +1,13 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import { initialRequest, type RequestState } from "../../../lib/requestState";
 import type { Order } from "../../../lib/types";
 
 interface OrdersPageState {
-  orders: RequestState<Order[]>;
+  orders: Order[];
   memberId: string;
 }
 
 const initialState: OrdersPageState = {
-  orders: initialRequest([]),
+  orders: [],
   memberId: "",
 };
 

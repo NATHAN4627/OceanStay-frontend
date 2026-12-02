@@ -18,21 +18,23 @@ Lokal rejimda CRA proxy API so‘rovlarini `http://localhost:3333`ga uzatadi. Ba
 
 - `src/app/App.tsx` sahifalarni `Switch` orqali ochadi. `screens/roomsPage/index.tsx` katalog va xona tafsilotlari yo‘llarini tanlaydi.
 - `src/app/components` ichida umumiy `Navbar`, account menyusi, auth modali, xona kartalari va footer bor. CSS fayllari `src/app/css`da.
-- `src/app/screens` ichida bosh sahifa, katalog, favorites, xarid tarixi, profil, admin va Help bor. Help sahifasi `AboutSection`, `FaqSection` va `StayGuide` qismlariga bo‘lingan.
+- Har bir sahifa `src/app/screens` ichidagi `index.tsx`dan boshlanadi. Masalan, Help bo‘limlari `AboutSection`, `FaqSection` va `StayGuide` komponentlarida. Bir komponent ishlatadigan yordamchi funksiyalar shu komponent faylida turadi.
 - `src/app/services` ichidagi `RoomService`, `MemberService`, `OrderService` va `AdminService` class’lari API manzilini `constructor` orqali oladi.
-- `src/app/store.ts` Redux store’ni yaratadi. Sahifa API’ni service orqali chaqiradi va natijani `slice.ts` dagi `set...` action bilan saqlaydi. Masalan, `RoomsList → roomService.getCatalog → setCatalog`. Komponent saqlangan holatni `selector.ts` orqali o‘qiydi.
+- `src/app/store.ts` Redux store’ni yaratadi. `RoomsList` xonalarni `roomService.getRooms()` bilan oladi va natijani `slice.ts`dagi `setCatalog` orqali saqlaydi. Komponent saqlangan holatni `selector.ts` orqali o‘qiydi.
 - `src/app/context/ContextProvider.tsx` `GET /member/info` bilan sessiyani tiklaydi. `useGlobals` sessiya va profil amallarini beradi, `useFavorites` shortlistni brauzerda saqlaydi, `usePurchase` xaridni yuboradi.
 - `src/lib` ichida API tiplari, sana va rasm yordamchilari, FAQ hamda namuna ma’lumotlar mavjud. Ekranlar katalog va xarid tarixini API’dan oladi.
 
 ## API oqimlari
 
-| Bo‘lim | OceanStay endpointlari |
-| --- | --- |
-| Sessiya va profil | `POST /signup`, `POST /login`, `POST /logout`, `GET /member/info`, `POST /member/update` |
-| Katalog va favorites | `GET /room/all`, `GET /room/:id` |
-| Xarid va tarix | `POST /order/room/:id`, `GET /orders` |
-| Admin | `GET /admin/members`, `POST /admin/members/status/:memberId`, `POST /admin/room/create`, `POST /admin/room/update/:id`, `POST /admin/room/delete/:id` |
+| Bo‘lim               | OceanStay endpointlari                                                                                                                                                      |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sessiya va profil    | `POST /signup`, `POST /login`, `POST /logout`, `GET /member/info`, `POST /member/update`                                                                                    |
+| Katalog va favorites | `GET /room/all`, `GET /room/:id`                                                                                                                                            |
+| Xarid va tarix       | `POST /order/room/:id`, `GET /orders`                                                                                                                                       |
+| Admin                | `GET /admin/options`, `GET /admin/members`, `POST /admin/members/status/:memberId`, `POST /admin/room/create`, `POST /admin/room/update/:id`, `POST /admin/room/delete/:id` |
 
 Xarid tasdiqlanganda backend xonani `SOLD` holatiga o‘tkazadi. **My stays** backend qaytargan xona ma’lumoti, sanalar va summani ko‘rsatadi. Bu demo xarid oqimi va to‘lov olinmaydi. Favorites xona ID’larini brauzerda saqlaydi va xona tafsilotlarini API’dan oladi.
 
 `npm run typecheck` TypeScript’ni tekshiradi. `npm run build` production fayllarini `build/` papkasiga yig‘adi.
+
+Banner videosi Rogério Casimiro olgan Pexels’dagi qirg‘oq resorti lavhasidan tayyorlangan. [Video manbasi](https://www.pexels.com/video/drone-shot-of-beachfront-resort-7832763/) · [Pexels litsenziyasi](https://www.pexels.com/license/)

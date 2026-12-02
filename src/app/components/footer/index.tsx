@@ -14,7 +14,7 @@ export function Footer() {
           <div>
             <Brand />
             <p className="footer-location">
-              <LocationOnOutlinedIcon style={{ fontSize: 15 }} /> Busan, South Korea
+              <LocationOnOutlinedIcon style={{ fontSize: 15 }} /> Yeosu, South Korea
             </p>
           </div>
           <nav aria-label="Footer navigation">

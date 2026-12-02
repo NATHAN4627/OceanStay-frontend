@@ -8,7 +8,13 @@ import DialogTitle from "@mui/material/DialogTitle";
 import MenuItem from "@mui/material/MenuItem";
 import TextField from "@mui/material/TextField";
 import { imageAllowed } from "../../../lib/images";
-import { roomTypes, type Room, type RoomFields, type RoomType } from "../../../lib/types";
+import {
+  roomStatusLabels,
+  roomTypes,
+  type Room,
+  type RoomType,
+  type RoomUpdateFields,
+} from "../../../lib/types";
 import { errorMessage } from "../../services/api";
 
 export function RoomEditor({
@@ -18,7 +24,7 @@ export function RoomEditor({
 }: {
   room: Room | null;
   onClose: () => void;
-  onSave: (fields: RoomFields, images: File[]) => Promise<void>;
+  onSave: (fields: RoomUpdateFields, images: File[]) => Promise<void>;
 }) {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -50,17 +56,27 @@ export function RoomEditor({
       return;
     }
 
+    const fields: RoomUpdateFields = {
+      roomNumber,
+      roomName,
+      roomDesc: String(form.get("roomDesc") ?? "").trim(),
+      roomPrice,
+      roomMaxGuests,
+      roomType: form.get("roomType") as RoomType,
+    };
+    const roomStatus = form.get("roomStatus");
+    if (
+      room &&
+      roomStatus !== room.roomStatus &&
+      (roomStatus === "AVAILABLE" || roomStatus === "SOLD")
+    ) {
+      fields.roomStatus = roomStatus;
+    }
+
     setError("");
     setSaving(true);
     try {
-      await onSave({
-        roomNumber,
-        roomName,
-        roomDesc: String(form.get("roomDesc") ?? "").trim(),
-        roomPrice,
-        roomMaxGuests,
-        roomType: form.get("roomType") as RoomType,
-      }, selected);
+      await onSave(fields, selected);
     } catch (error) {
       setError(errorMessage(error));
     } finally {
@@ -110,9 +126,17 @@ export function RoomEditor({
             </TextField>
             <TextField
               label="Status"
-              value={room?.roomStatus === "SOLD" ? "Sold" : "Available"}
-              disabled
-            />
+              name="roomStatus"
+              select
+              defaultValue={room?.roomStatus ?? "AVAILABLE"}
+              disabled={!room || saving}
+            >
+              {Object.entries(roomStatusLabels).map(([value, label]) => (
+                <MenuItem key={value} value={value}>
+                  {label}
+                </MenuItem>
+              ))}
+            </TextField>
           </div>
           <div className="editor-pair">
             <TextField

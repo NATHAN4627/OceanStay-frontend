@@ -3,11 +3,26 @@ import type { Member, MemberStatus, PageQuery } from "../../lib/types";
 import { memberProfile, type MemberResponse } from "./MemberService";
 import axios, { normalizeApiError } from "./api";
 
+export interface AdminOptions {
+  memberStatuses: MemberStatus[];
+  pageSize: number;
+}
+
 class AdminService {
   private readonly path: string;
 
   constructor() {
     this.path = apiBase;
+  }
+
+  public async getOptions(signal?: AbortSignal): Promise<AdminOptions> {
+    try {
+      const url = `${this.path}/admin/options`;
+      const result = await axios.get<AdminOptions>(url, { signal });
+      return result.data;
+    } catch (error) {
+      throw normalizeApiError(error, true);
+    }
   }
 
   public async getMembers(

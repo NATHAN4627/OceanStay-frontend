@@ -2,7 +2,7 @@ import Button from "@mui/material/Button";
 import { NorthEastIcon, WavesIcon } from "../../components/icons";
 import { Link } from "react-router-dom";
 import { RequestMessage } from "../../components/common/RequestMessage";
-import { RoomGrid } from "../../components/rooms";
+import { Rooms as RoomCards } from "../../components/rooms";
 import { useAppSelector } from "../../hooks";
 import { useFavorites } from "../../hooks/useFavorites";
 import { selectRooms } from "./selector";
@@ -42,7 +42,11 @@ export function Rooms({ loading, error, onRetry }: RoomsProps) {
       ) : error ? (
         <RequestMessage error={error} onRetry={onRetry} />
       ) : rooms.length ? (
-        <RoomGrid rooms={rooms} favorites={favorites} onFavorite={onFavorite} />
+        <RoomCards
+          rooms={rooms}
+          favorites={favorites}
+          onFavorite={onFavorite}
+        />
       ) : (
         <p className="muted">There are no rooms to display right now.</p>
       )}

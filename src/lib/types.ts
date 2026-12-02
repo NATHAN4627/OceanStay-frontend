@@ -2,10 +2,15 @@ export const roomTypes = {
   ONE_DOUBLE: "1 double bed",
   TWO_DOUBLE: "2 double beds",
   FOUR_DOUBLE: "4 double beds",
-} as const;
+};
 
 export type RoomType = keyof typeof roomTypes;
 export type RoomStatus = "AVAILABLE" | "SOLD";
+export const roomStatusLabels: Record<RoomStatus, string> = {
+  AVAILABLE: "Available",
+  SOLD: "Sold",
+};
+
 export type MemberStatus = "ACTIVE" | "BLOCK" | "DELETE";
 
 export interface Room {
@@ -73,6 +78,8 @@ export type RoomFields = Pick<
   | "roomMaxGuests"
   | "roomPrice"
 >;
+export type RoomUpdateFields = RoomFields & { roomStatus?: RoomStatus };
+
 export type RoomOrder = "createdAt" | "roomPrice" | "roomNumber";
 
 export interface RoomQuery {

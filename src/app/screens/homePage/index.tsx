@@ -6,7 +6,8 @@ import RoomService from "../../services/RoomService";
 import type { AppDispatch } from "../../store";
 import { CoastalStory } from "./CoastalStory";
 import { Rooms } from "./Rooms";
-import { MainBanner } from "./StayHero";
+import { Statistics } from "./Statistics";
+import { MainBanner } from "./MainBanner";
 import { setRooms } from "./slice";
 import "../../css/home.css";
 
@@ -51,6 +52,7 @@ export function HomePage() {
   return (
     <>
       <MainBanner />
+      <Statistics />
       <Rooms loading={loading} error={error} onRetry={retryRooms} />
       <CoastalStory />
     </>

@@ -30,7 +30,7 @@ class MemberService {
     this.path = apiBase;
   }
 
-  public async getInfo(signal?: AbortSignal): Promise<Member> {
+  public async getMember(signal?: AbortSignal): Promise<Member> {
     try {
       const url = `${this.path}/member/info`;
       const result = await axios.get<SessionResponse>(url, { signal });
@@ -77,7 +77,7 @@ class MemberService {
     }
   }
 
-  public async updateProfile(input: ProfileInput): Promise<Member> {
+  public async updateMember(input: ProfileInput): Promise<Member> {
     try {
       const url = `${this.path}/member/update`;
       const { memberImage, ...fields } = input;

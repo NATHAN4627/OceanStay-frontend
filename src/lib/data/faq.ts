@@ -9,7 +9,7 @@ export const faq = [
   },
   {
     question: 'Where are my saved rooms?',
-    answer: 'Use the heart in the navbar to open your shortlist. Saved rooms are stored in this browser, with a separate list for each account.',
+    answer: 'Sign in and tap the heart on a room to save it. Use the heart in the navbar to open your shortlist. Each account has its own list in this browser.',
   },
   {
     question: 'Can I update my photo?',

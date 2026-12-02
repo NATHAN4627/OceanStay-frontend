@@ -1,6 +1,6 @@
 import { createSvgIcon } from "@mui/material/utils";
 
-// Material Icons used in Burak. License: public/licenses/material-icons-MIT.txt.
+// Material Icons used in Burak.
 
 export const AddIcon = createSvgIcon(
   <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z" />,

@@ -12,7 +12,7 @@ export function CoastalStory() {
       />
       <div>
         <div className="eyebrow">
-          <LocationOnOutlinedIcon style={{ fontSize: 17 }} /> THE COAST OF BUSAN
+          <LocationOnOutlinedIcon style={{ fontSize: 17 }} /> THE COAST OF YEOSU
         </div>
         <h2 id="about-title">
           Make time
