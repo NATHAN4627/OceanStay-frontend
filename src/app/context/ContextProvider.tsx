@@ -47,7 +47,8 @@ export function ContextProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    memberService.getMember(controller.signal)
+    memberService
+      .getMember(controller.signal)
       .then((member) => {
         if (!controller.signal.aborted) setAuthMember(member);
       })
@@ -86,7 +87,9 @@ export function ContextProvider({ children }: { children: ReactNode }) {
 
   async function updateProfile(input: ProfileInput) {
     const profile = await memberService.updateMember(input);
-    setAuthMember((current) => current?._id === profile._id ? profile : current);
+    setAuthMember((current) =>
+      current?._id === profile._id ? profile : current,
+    );
   }
 
   return (

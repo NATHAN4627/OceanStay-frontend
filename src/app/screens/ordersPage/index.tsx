@@ -21,7 +21,9 @@ export function OrdersPage() {
   return (
     <div className="container page-section">
       <h1>My stays.</h1>
-      <p className="page-intro">See the dates and room details of your OceanStay purchases.</p>
+      <p className="page-intro">
+        See the dates and room details of your OceanStay purchases.
+      </p>
       {checkingSession ? (
         <RequestMessage />
       ) : authMember ? (
@@ -48,7 +50,8 @@ function OrderHistory({ memberId }: { memberId: string }) {
     const controller = new AbortController();
     const { signal } = controller;
 
-    orderService.getOrders(signal)
+    orderService
+      .getOrders(signal)
       .then((orders) => {
         if (!signal.aborted) dispatch(setOrders({ memberId, orders }));
       })
@@ -83,7 +86,9 @@ function OrderHistory({ memberId }: { memberId: string }) {
 
   return (
     <div className="orders-list">
-      {orders.map((order) => <OrderCard order={order} key={order._id} />)}
+      {orders.map((order) => (
+        <OrderCard order={order} key={order._id} />
+      ))}
     </div>
   );
 }

@@ -202,7 +202,9 @@ function readRoomSearch(query: URLSearchParams) {
 
   return {
     roomType: Object.hasOwn(roomTypes, type) ? (type as RoomType) : undefined,
-    order: Object.hasOwn(sortOptions, order) ? (order as RoomOrder) : "createdAt",
+    order: Object.hasOwn(sortOptions, order)
+      ? (order as RoomOrder)
+      : "createdAt",
     guests: guestOptions.includes(guests) ? guests : 0,
     page: Number.isSafeInteger(page) && page > 0 ? page : 1,
     checkIn: query.get("checkInDate"),

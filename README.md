@@ -14,6 +14,8 @@ Servislarni alohida terminallarda ham ishga tushirish mumkin.
 
 Lokal rejimda CRA proxy API so‘rovlarini `http://localhost:3333`ga uzatadi. Backend boshqa manzilda bo‘lsa, frontendning `.env.local` fayliga `REACT_APP_API_URL=http://localhost:3333` kabi manzil yozib, frontendni qayta ishga tushiring. Alohida origin ishlatilganda backenddagi `FRONTEND_URL` brauzer ochgan frontend originiga aniq mos bo‘lsin va CORS cookie jo‘natishga ruxsat bersin. Production’da frontend va API’ni bir origin orqali berish yoki `REACT_APP_API_URL`ni build qilishdan oldin belgilash mumkin.
 
+`BrowserRouter` bilan sahifalar `/admin` va `/rooms` kabi manzillarda ochiladi. Production server frontend sahifalariga brauzer orqali bevosita kirilganda `build/index.html`ni, API so‘rovlariga esa backend javobini qaytarishi kerak. Bir xil originda `GET /orders` uchun bu farqni `Accept` sarlavhasi belgilaydi.
+
 ## Papkalar va ma’lumot oqimi
 
 - `src/app/App.tsx` sahifalarni `Switch` orqali ochadi. `screens/roomsPage/index.tsx` katalog va xona tafsilotlari yo‘llarini tanlaydi.

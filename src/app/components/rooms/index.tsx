@@ -56,12 +56,7 @@ export function RoomFeatures({ room }: { room: Room }) {
   );
 }
 
-export function Rooms({
-  rooms,
-  favorites,
-  onFavorite,
-  search,
-}: RoomsProps) {
+export function Rooms({ rooms, favorites, onFavorite, search }: RoomsProps) {
   return (
     <div className="room-grid">
       {rooms.map((room) => {

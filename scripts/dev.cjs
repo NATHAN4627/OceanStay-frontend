@@ -19,9 +19,9 @@ function stop(code) {
   }
 }
 
-function launch(cwd, script, args, env = process.env) {
+function launch(cwd, script, args, { env = process.env, nodeArgs = [] } = {}) {
   const entry = require.resolve(script, { paths: [cwd] });
-  const child = spawn(process.execPath, [entry, ...args], { cwd, env, stdio: 'inherit' });
+  const child = spawn(process.execPath, [...nodeArgs, entry, ...args], { cwd, env, stdio: 'inherit' });
   children.push(child);
   return child;
 }
@@ -44,12 +44,30 @@ function launchBackend() {
   delete env.PORT;
   env.PATH = [join(backend, 'node_modules', '.bin'), env.PATH].filter(Boolean).join(delimiter);
 
-  const child = launch(backend, 'nodemon/bin/nodemon.js', ['--exec', 'ts-node', 'src/server.ts'], env);
+  const child = launch(backend, 'nodemon/bin/nodemon.js', ['--exec', 'ts-node', 'src/server.ts'], { env });
   child.once('error', (error) => { backendFailure = error.message; });
   child.once('exit', (code, signal) => { backendFailure = `Backend exited (${signal ?? code}).`; });
 }
 
+function startFrontend() {
+  // The CRA development proxy still uses util._extend on Node 22.
+  const nodeArgs = process.allowedNodeEnvironmentFlags.has('--disable-warning')
+    ? ['--disable-warning=DEP0060']
+    : [];
+  const child = launch(frontend, 'react-scripts/scripts/start.js', [], { nodeArgs });
+  child.once('error', (error) => {
+    console.error(error.message);
+    stop(1);
+  });
+  child.once('exit', (code) => stop(code ?? 1));
+}
+
 async function start() {
+  if (process.argv[2] === '--frontend-only') {
+    startFrontend();
+    return;
+  }
+
   let state = await checkBackend();
   if (stopping) return;
   if (state === 'offline') {
@@ -70,12 +88,7 @@ async function start() {
   }
 
   console.log('OceanStay API is ready. Starting the frontend…');
-  const child = launch(frontend, 'react-scripts/scripts/start.js', []);
-  child.once('error', (error) => {
-    console.error(error.message);
-    stop(1);
-  });
-  child.once('exit', (code) => stop(code ?? 1));
+  startFrontend();
 }
 
 process.on('SIGINT', () => stop(130));

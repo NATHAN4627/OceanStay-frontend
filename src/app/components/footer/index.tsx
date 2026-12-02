@@ -32,7 +32,6 @@ export function Footer() {
         </div>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} OceanStay</span>
-          <Link to="/admin">Admin</Link>
         </div>
       </div>
     </footer>

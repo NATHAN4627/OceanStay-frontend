@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "node scripts/dev.cjs",
-    "start": "react-scripts start",
+    "start": "node scripts/dev.cjs --frontend-only",
     "typecheck": "tsc --noEmit",
     "build": "react-scripts build"
   },
