@@ -12,7 +12,7 @@ class OrderService {
   public async getOrders(signal?: AbortSignal): Promise<Order[]> {
     try {
       const url = `${this.path}/orders`;
-      const result = await axios.get<Order[]>(url, { signal });
+      const result = await axios.get(url, { signal });
       return result.data;
     } catch (error) {
       throw normalizeApiError(error, true);
@@ -22,7 +22,7 @@ class OrderService {
   public async buyRoom(id: string, dates: StayDates): Promise<Order> {
     try {
       const url = `${this.path}/order/room/${encodeURIComponent(id)}`;
-      const result = await axios.post<Order>(url, dates);
+      const result = await axios.post(url, dates);
       return result.data;
     } catch (error) {
       throw normalizeApiError(error, true);

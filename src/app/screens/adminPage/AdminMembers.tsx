@@ -12,11 +12,11 @@ import { selectAdminMembers } from "./selector";
 import { setAdminMembers } from "./slice";
 
 const adminService = new AdminService();
+const memberStatuses: MemberStatus[] = ["ACTIVE", "BLOCK", "DELETE"];
 
 interface AdminMembersProps {
   page: number;
   limit: number;
-  statuses: MemberStatus[];
   onPageChange: (page: number) => void;
   saving: boolean;
   onSavingChange: (saving: boolean) => void;
@@ -25,7 +25,6 @@ interface AdminMembersProps {
 export function AdminMembers({
   page,
   limit,
-  statuses,
   onPageChange,
   saving,
   onSavingChange,
@@ -103,7 +102,7 @@ export function AdminMembers({
               void changeStatus(member._id, event.target.value as MemberStatus)
             }
           >
-            {statuses.map((status) => (
+            {memberStatuses.map((status) => (
               <MenuItem key={status} value={status}>
                 {status}
               </MenuItem>

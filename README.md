@@ -33,7 +33,7 @@ Lokal rejimda CRA proxy API so‘rovlarini `http://localhost:3333`ga uzatadi. Ba
 | Sessiya va profil    | `POST /signup`, `POST /login`, `POST /logout`, `GET /member/info`, `POST /member/update`                                                                                    |
 | Katalog va favorites | `GET /room/all`, `GET /room/:id`                                                                                                                                            |
 | Xarid va tarix       | `POST /order/room/:id`, `GET /orders`                                                                                                                                       |
-| Admin                | `GET /admin/options`, `GET /admin/members`, `POST /admin/members/status/:memberId`, `POST /admin/room/create`, `POST /admin/room/update/:id`, `POST /admin/room/delete/:id` |
+| Admin                | `GET /admin/members`, `POST /admin/members/status/:memberId`, `POST /admin/room/create`, `POST /admin/room/update/:id`, `POST /admin/room/delete/:id` |
 
 Xarid tasdiqlanganda backend xonani `SOLD` holatiga o‘tkazadi. **My stays** backend qaytargan xona ma’lumoti, sanalar va summani ko‘rsatadi. Bu demo xarid oqimi va to‘lov olinmaydi. Favorites xona ID’larini brauzerda saqlaydi va xona tafsilotlarini API’dan oladi.
 

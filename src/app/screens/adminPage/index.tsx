@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import { ShieldOutlinedIcon } from "../../components/icons";
@@ -6,12 +6,10 @@ import { SignInRequired } from "../../components/auth/SignInRequired";
 import { EmptyState } from "../../components/common/EmptyState";
 import { RequestMessage } from "../../components/common/RequestMessage";
 import { useGlobals } from "../../hooks/useGlobals";
-import AdminService, { type AdminOptions } from "../../services/AdminService";
-import { errorMessage } from "../../services/api";
 import { AdminMembers } from "./AdminMembers";
 import { AdminRooms } from "./AdminRooms";
 
-const adminService = new AdminService();
+const pageSize = 10;
 
 export function AdminPage() {
   const { authMember, checkingSession } = useGlobals();
@@ -44,27 +42,7 @@ function AdminPanel() {
   const [tab, setTab] = useState<"rooms" | "members">("rooms");
   const [roomPage, setRoomPage] = useState(1);
   const [memberPage, setMemberPage] = useState(1);
-  const [options, setOptions] = useState<AdminOptions>();
   const [savingMember, setSavingMember] = useState(false);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (error) return;
-
-    const request = new AbortController();
-    adminService
-      .getOptions(request.signal)
-      .then(setOptions)
-      .catch((error) => {
-        if (!request.signal.aborted) setError(errorMessage(error));
-      });
-
-    return () => request.abort();
-  }, [error]);
-
-  if (!options) {
-    return <RequestMessage error={error} onRetry={() => setError("")} />;
-  }
 
   return (
     <>
@@ -96,14 +74,13 @@ function AdminPanel() {
         {tab === "rooms" ? (
           <AdminRooms
             page={roomPage}
-            limit={options.pageSize}
+            limit={pageSize}
             onPageChange={setRoomPage}
           />
         ) : (
           <AdminMembers
             page={memberPage}
-            limit={options.pageSize}
-            statuses={options.memberStatuses}
+            limit={pageSize}
             onPageChange={setMemberPage}
             saving={savingMember}
             onSavingChange={setSavingMember}

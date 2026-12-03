@@ -36,7 +36,7 @@ class RoomService {
   public async getRoom(id: string, signal?: AbortSignal): Promise<Room | null> {
     try {
       const url = `${this.path}/room/${encodeURIComponent(id)}`;
-      const result = await axios.get<Room>(url, { signal });
+      const result = await axios.get(url, { signal });
       return result.data;
     } catch (error) {
       const apiError = normalizeApiError(error);
@@ -55,7 +55,7 @@ class RoomService {
       }
       for (const image of images) form.append("roomImages", image);
 
-      const result = await axios.post<Room>(url, form);
+      const result = await axios.post(url, form);
       return result.data;
     } catch (error) {
       throw normalizeApiError(error, true);
@@ -65,7 +65,7 @@ class RoomService {
   public async updateRoom(id: string, fields: RoomUpdateFields): Promise<Room> {
     try {
       const url = `${this.path}/admin/room/update/${encodeURIComponent(id)}`;
-      const result = await axios.post<Room>(url, fields);
+      const result = await axios.post(url, fields);
       return result.data;
     } catch (error) {
       throw normalizeApiError(error, true);
@@ -75,7 +75,7 @@ class RoomService {
   public async deleteRoom(id: string): Promise<boolean> {
     try {
       const url = `${this.path}/admin/room/delete/${encodeURIComponent(id)}`;
-      const result = await axios.post<boolean>(url, {});
+      const result = await axios.post(url, {});
       return result.data;
     } catch (error) {
       throw normalizeApiError(error, true);

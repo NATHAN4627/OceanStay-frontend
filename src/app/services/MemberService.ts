@@ -7,11 +7,15 @@ import type {
 } from "../../lib/types";
 import axios, { normalizeApiError } from "./api";
 
-export type MemberResponse = Omit<Member, "memberAddress" | "memberImage"> &
-  Partial<Pick<Member, "memberAddress" | "memberImage">>;
-type SessionResponse = { member: MemberResponse };
-
-export function memberProfile(member: MemberResponse): Member {
+export function memberProfile(member: {
+  _id: string;
+  memberNick: string;
+  memberPhone: string;
+  memberType: Member["memberType"];
+  memberStatus: Member["memberStatus"];
+  memberAddress?: string;
+  memberImage?: string;
+}): Member {
   return {
     _id: member._id,
     memberNick: member.memberNick,
@@ -33,7 +37,7 @@ class MemberService {
   public async getMember(signal?: AbortSignal): Promise<Member> {
     try {
       const url = `${this.path}/member/info`;
-      const result = await axios.get<SessionResponse>(url, { signal });
+      const result = await axios.get(url, { signal });
       return memberProfile(result.data.member);
     } catch (error) {
       throw normalizeApiError(error);
@@ -43,7 +47,7 @@ class MemberService {
   public async login(input: LoginInput): Promise<Member> {
     try {
       const url = `${this.path}/login`;
-      const result = await axios.post<SessionResponse>(url, {
+      const result = await axios.post(url, {
         memberPhone: input.memberPhone,
         memberPassword: input.memberPassword,
       });
@@ -56,7 +60,7 @@ class MemberService {
   public async signup(input: SignupInput): Promise<Member> {
     try {
       const url = `${this.path}/signup`;
-      const result = await axios.post<SessionResponse>(url, {
+      const result = await axios.post(url, {
         memberNick: input.memberNick,
         memberPhone: input.memberPhone,
         memberPassword: input.memberPassword,
@@ -70,7 +74,7 @@ class MemberService {
   public async logout(): Promise<{ logout: boolean }> {
     try {
       const url = `${this.path}/logout`;
-      const result = await axios.post<{ logout: boolean }>(url, {});
+      const result = await axios.post(url, {});
       return result.data;
     } catch (error) {
       throw normalizeApiError(error, true);
@@ -88,7 +92,7 @@ class MemberService {
       }
       if (memberImage) data.append("memberImage", memberImage);
 
-      const result = await axios.post<MemberResponse>(url, data);
+      const result = await axios.post(url, data);
       return memberProfile(result.data);
     } catch (error) {
       throw normalizeApiError(error, true);
