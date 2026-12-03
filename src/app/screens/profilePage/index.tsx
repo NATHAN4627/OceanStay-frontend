@@ -20,8 +20,7 @@ export function ProfilePage() {
     setSigningOut(true);
     setError("");
     try {
-      await signOut();
-      history.push("/");
+      if (await signOut()) history.push("/");
     } catch (error) {
       setError(errorMessage(error));
     } finally {

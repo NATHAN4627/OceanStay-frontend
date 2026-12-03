@@ -32,8 +32,7 @@ export function AccountMenu({ member }: { member: Member }) {
   async function handleSignOut() {
     setBusy(true);
     try {
-      await signOut();
-      history.push('/');
+      if (await signOut()) history.push('/');
     } catch (error) {
       setError(errorMessage(error));
     } finally {

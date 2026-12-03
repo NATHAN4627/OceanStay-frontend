@@ -5,6 +5,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import Swal from "sweetalert2";
 import type {
   LoginInput,
   Member,
@@ -19,6 +20,17 @@ import MemberService from "../services/MemberService";
 
 const memberService = new MemberService();
 
+function showAuthSuccess(titleText: string) {
+  void Swal.fire({
+    titleText,
+    icon: "success",
+    toast: true,
+    position: "top-end",
+    showConfirmButton: false,
+    timer: 3000,
+  });
+}
+
 interface Globals {
   authMember: Member | null;
   checkingSession: boolean;
@@ -27,7 +39,7 @@ interface Globals {
   closeAuth: () => void;
   signIn: (input: LoginInput) => Promise<void>;
   signUp: (input: SignupInput) => Promise<void>;
-  signOut: () => Promise<void>;
+  signOut: () => Promise<boolean>;
   updateProfile: (input: ProfileInput) => Promise<void>;
 }
 
@@ -69,20 +81,26 @@ export function ContextProvider({ children }: { children: ReactNode }) {
   async function signIn(input: LoginInput) {
     setAuthMember(await memberService.login(input));
     setAuthOpen(false);
+    showAuthSuccess("Signed in successfully.");
   }
 
   async function signUp(input: SignupInput) {
     setAuthMember(await memberService.signup(input));
     setAuthOpen(false);
+    showAuthSuccess("Account created successfully.");
   }
 
   async function signOut() {
+    if (!window.confirm("Are you sure you want to sign out?")) return false;
+
     try {
       await memberService.logout();
     } catch (error) {
       if (!sessionRejected(error)) throw error;
     }
     clearSession();
+    showAuthSuccess("Signed out successfully.");
+    return true;
   }
 
   async function updateProfile(input: ProfileInput) {
