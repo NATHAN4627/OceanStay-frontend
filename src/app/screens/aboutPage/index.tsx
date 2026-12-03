@@ -1,5 +1,6 @@
 import { LocationOnOutlinedIcon } from "../../components/icons";
 import { BrowseRoomsButton } from "../../components/rooms";
+import { ContactSection } from "./ContactSection";
 
 export function AboutPage() {
   return (
@@ -28,16 +29,21 @@ export function AboutPage() {
           <dl className="about-hours">
             <div>
               <dt>Check-in</dt>
-              <dd>From <time dateTime="15:00">3:00 PM</time> KST</dd>
+              <dd>
+                From <time dateTime="15:00">3:00 PM</time> KST
+              </dd>
             </div>
             <div>
               <dt>Check-out</dt>
-              <dd>By <time dateTime="11:00">11:00 AM</time> KST</dd>
+              <dd>
+                By <time dateTime="11:00">11:00 AM</time> KST
+              </dd>
             </div>
           </dl>
           <BrowseRoomsButton />
         </div>
       </section>
+      <ContactSection />
     </div>
   );
 }

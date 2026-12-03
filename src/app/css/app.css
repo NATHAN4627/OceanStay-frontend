@@ -310,6 +310,47 @@ button:focus-visible,
 .about-hours dd {
   margin: 3px 0 0;
 }
+.about-contact {
+  margin-top: 48px;
+  padding: clamp(18px, 4vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #e9eee7;
+}
+.about-contact h2 {
+  margin: 0 0 8px;
+  font: 520 clamp(27px, 3.4vw, 43px)/1.15 var(--display);
+  letter-spacing: -0.04em;
+}
+.about-contact p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+.about-contact-links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.about-contact-method {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 52px;
+  padding: 10px 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  font-weight: 700;
+}
+.about-contact-method:hover,
+.about-contact-method:focus-visible,
+.about-contact-method svg {
+  color: var(--accent);
+}
 
 .back-link {
   display: inline-flex;
@@ -556,6 +597,9 @@ button:focus-visible,
   }
   .about-cover {
     aspect-ratio: 1.5;
+  }
+  .about-contact-links {
+    grid-template-columns: 1fr;
   }
 }
 
